@@ -2,168 +2,77 @@
 
 [English](#english)
 
-RyoGeese 的配套游戏信息面板，由手电加鞭制作，在魔兽世界内显示技能冷却、目标 DOT、资源和 BUFF 等信息，代替官方CDM并提供窗口给配套工具做视觉采集。
+魔兽世界正式服的固定信息面板。Dash 在游戏里显示技能、资源和增益状态，独立的 RyoGeese 桌面软件负责技能推荐。
 
-**[下载插件 ZIP](https://github.com/muttsf/RyoGeese-Dash/archive/refs/heads/main.zip) · [下载桌面软件](https://github.com/muttsf/RyoGeese/releases) · [反馈问题](https://github.com/muttsf/RyoGeese-Dash/issues)**
+## 当前版本
 
-当前插件版本 **1.45-S1**，用于 **正式服 12.1.5 · 暗牧**。其他职业模板尚未完成，恶魔术等职业为后续计划。
+**1.46-HAVOC-dev.22 公开测试版**，配套 **RyoGeese 0.1.0-beta.6**。支持接口 `120105`、`120107`。暗牧、恶魔术和浩劫共用一个插件，装一份就够了。
 
-喜欢这个项目的话，欢迎点个 **Star**。
+[下载 RyoGeese-Dash-dev22.zip](https://github.com/muttsf/RyoGeese/releases/download/v0.1.0-beta.6/RyoGeese-Dash-dev22.zip)
 
-## 安装插件
+## 安装与使用
 
-1. **退出游戏。**
-2. 点击上方“下载插件 ZIP”，或者点击仓库绿色 **Code → Download ZIP**。
-3. 解压后，找到里面的 **`MindBlastBox01`** 文件夹。
-4. 把这个文件夹整个复制到你当前正式服游戏的 **`_retail_/Interface/AddOns/`** 目录。
-5. 启动游戏，在插件列表中确认插件已启用，进入角色后查看 Dash 面板。
+1. 退出游戏，把压缩包里的 **MindBlastBox01** 文件夹完整解压到正式服的 `_retail_/Interface/AddOns/`。更新时请一起替换同一版本的全部文件。
+2. 确认路径是 `_retail_/Interface/AddOns/MindBlastBox01/MindBlastBox01.toc`。如果多套了一层文件夹，游戏可能找不到插件。
+3. 在角色选择界面的插件列表里启用 **MindBlastBox01**。进入游戏后，把面板放在画面内，避开动作条、提示框和其他插件窗口。
 
-安装后的目录应当是：
+## 面板内容
 
-```text
-World of Warcraft/
-└─ _retail_/
-   └─ Interface/
-      └─ AddOns/
-         └─ MindBlastBox01/
-            ├─ MindBlastBox01.toc
-            ├─ MindBlastBox01_Dash.lua
-            └─ ...
-```
+切换到**浩劫**专精时会显示单体面板，切换到其他专精后隐藏。脱战后用鼠标左键拖动面板，位置按角色保存。面板显示恶魔之怒、技能可用性和冷却、献祭光环充能、眼棱引导、恶魔变形及收割者战刃等状态。
 
-**请保留 `MindBlastBox01` 这个文件夹名。** 不要把外层的 `RyoGeese-Dash-main` 文件夹放进 `AddOns`，也不要再多套一层同名文件夹。
+**暗牧和恶魔术**沿用原有布局。右侧显示近战急速、法术急速，以及暗牧的暗言术：癫剩余时间或恶魔术的恶魔暴君剩余冷却，计时显示到小数点后两位。
 
-本项目直接提供插件源码，不另做插件安装器。桌面软件需要[单独下载安装](https://github.com/muttsf/RyoGeese/releases)。
+| 区域 | 暗牧 | 恶魔术 |
+|---|---|---|
+| A | 震爆、触须充能与回充、洪流、灭、灌注、形态冷却、齐射次数与状态 | 恐惧猎犬、恶魔暴君、小鬼领主、邪能蹂躏者、末日守卫、能量虹吸、内爆 |
+| B | 目标身上的痛、触、癫 | 留空 |
+| C | 目标血量、狂乱值与上限 | 目标血量、灵魂碎片与上限 |
+| D1～D5 | 裂隙、形态、灌注、碾压虚空、虚空齐射 | 恶魔之核、阿古斯、野生小鬼、狱火箭、陨灭 |
 
-## 调整面板
+游戏原生组件负责显示增益图标、时长、层数和冷却。Dash 在面板上用以下标记说明读数。
 
-在游戏聊天框输入以下命令：
+- `OK` 表示技能自身冷却已结束，施放仍需满足资源、距离等条件。
+- 冷却栏里的数字表示剩余时间。
+- `NA` 表示未学会该技能。
+- `RPL` 表示魔典小鬼领主已被替换，原技能当前不可用。
+- `?`、待绑、待显表示读数或绑定尚未确认。
 
-| 命令 | 用途 |
-| --- | --- |
-| `/dashconfig` | 打开设置，调整面板位置、大小和数字字号。 |
-| `/dash` | 查看插件状态，便于排查问题。 |
+## 暗牧和恶魔术常用命令
 
-需要移动时，先解锁，再拖动面板标题，完成后锁定。使用 RyoGeese 时，请让面板完整可见；移动面板或调整大小、字号后，要在桌面软件中**重新定位**。
+- `/dashconfig` 调整位置、缩放和字体。`/dash` 查看面板状态。
+- `/dashtemplate auto` 按当前专精选模板。也可脱战后用 `/dashtemplate shadow` 或 `/dashtemplate demonology` 选择本职业的模板并重载界面。
+- `/dashdemo setup` 用于恶魔术野生小鬼一栏显示“待绑”时的脱战绑定。`/dashdemo reset` 只清除这项绑定。
+- `/dashsources on` 或 `/dashsources off` 在脱战时显示或隐藏技能信息行。这几行显示当前技能 ID、是否已学、是否可用和资源是否不足。重载界面后默认开启。
 
-## 面板显示什么
+## 许可
 
-| 区域 | 当前暗牧模板的内容 |
-| --- | --- |
-| **A 列** | 技能冷却、充能或当前使用次数。 |
-| **B 列** | 目标身上的暗言术：痛、吸血鬼之触、暗言术：癫。 |
-| **C 列** | 目标血量百分比、玩家狂乱资源。 |
-| **D 列** | 熵能裂隙、虚空形态、能量灌注等玩家 BUFF。 |
-
-各槽位按固定网格排列，方便定位和识别。完整槽位说明见 [README.txt](README.txt)。
-
-## 常见问题
-
-**只装插件会推荐技能吗？**<br>
-不会。插件负责显示游戏信息，技能推荐需要同时运行 [RyoGeese 桌面软件](https://github.com/muttsf/RyoGeese)。
-
-**装好了，插件列表却找不到？**<br>
-先检查是否放进当前正式服的 `AddOns` 目录，再确认 `MindBlastBox01.toc` 直接位于 `AddOns/MindBlastBox01/` 内，最后重新启动游戏。
-
-**插件设置会保存吗？**<br>
-位置、大小和字号由游戏按角色保存。卸载桌面软件不会删除这些设置。
-
-**怎么更新？**<br>
-退出游戏，下载新版，用新的 `MindBlastBox01` 文件夹替换原插件文件夹，然后重新进入游戏。若新版涉及面板变化，请在桌面软件中重新定位。
-
-**遇到问题怎么反馈？**<br>
-在 [Issues](https://github.com/muttsf/RyoGeese-Dash/issues) 中描述现象，附游戏版本、插件版本，以及 `/dash` 状态或面板截图。桌面软件的安装、识别和推荐问题，请提交到[软件仓库](https://github.com/muttsf/RyoGeese/issues)。
-
-## 开发与许可
-
-软件和插件分别维护、分别更新。当前接口为 `120105`，布局版本为 `L16`；扩展职业模板时，会继续保持固定行列的基本框架。
-
-游戏内图标通过游戏纹理引用显示，本仓库不附带提取的游戏图片。
-
-自有源码采用 **GPL-3.0-only**，见 [LICENSE](LICENSE)。欢迎通过 Issue 和 PR 参与改进。
-
----
+作者手电加鞭。自有源码采用 [GPL-3.0-only](LICENSE)。游戏图标通过纹理引用显示，仓库不附提取的游戏图片。
 
 ## English
 
-[返回中文 / Back to Chinese](#ryogeese-dash)
+RyoGeese-Dash is an in-game information panel for World of Warcraft Retail. It displays spells, resources and auras. The separate RyoGeese desktop app provides ability recommendations.
 
-RyoGeese-Dash is the companion in-game information panel for RyoGeese, created by **手电加鞭**. It displays ability cooldowns, target DoTs, resources, and buffs in World of Warcraft, replacing the game's built-in CDM and providing an on-screen panel for companion tools to capture visually.
+**Public beta 1.46-HAVOC-dev.22** pairs with **RyoGeese 0.1.0-beta.6** and supports interface versions `120105` and `120107`. One installation covers Shadow Priest, Demonology Warlock and Havoc Demon Hunter.
 
-**[Download addon ZIP](https://github.com/muttsf/RyoGeese-Dash/archive/refs/heads/main.zip) · [Download desktop app](https://github.com/muttsf/RyoGeese/releases) · [Report an issue](https://github.com/muttsf/RyoGeese-Dash/issues)**
-
-The current addon version is **1.45-S1**, for **Retail 12.1.5 · Shadow Priest**. Templates for other specializations are not yet complete; Demonology Warlock and other specializations are planned for future updates.
-
-If you like this project, please consider giving it a **Star**.
+[Download RyoGeese-Dash-dev22.zip](https://github.com/muttsf/RyoGeese/releases/download/v0.1.0-beta.6/RyoGeese-Dash-dev22.zip)
 
 ### Installation
 
-1. **Exit the game.**
-2. Click “Download addon ZIP” above, or use the green **Code → Download ZIP** button on this repository.
-3. Extract the ZIP and find the **`MindBlastBox01`** folder inside.
-4. Copy the entire folder into **`_retail_/Interface/AddOns/`** in your current Retail installation.
-5. Launch the game, make sure the addon is enabled in the addon list, and log into your character to see the Dash panel.
+1. Exit the game and extract the complete **MindBlastBox01** folder into `_retail_/Interface/AddOns/`. Keep all files from the same version together.
+2. Check that the file is at `_retail_/Interface/AddOns/MindBlastBox01/MindBlastBox01.toc`.
+3. Enable **MindBlastBox01** on the character selection screen. Keep the panel fully visible and clear of action bars, tooltips and other windows.
 
-The resulting folder structure should look like this:
+### Panels and commands
 
-```text
-World of Warcraft/
-└─ _retail_/
-   └─ Interface/
-      └─ AddOns/
-         └─ MindBlastBox01/
-            ├─ MindBlastBox01.toc
-            ├─ MindBlastBox01_Dash.lua
-            └─ ...
-```
+**Havoc** shows a dedicated single-target panel while that specialization is active. It displays Fury, ability availability, cooldowns, Immolation Aura charges, channeling, Metamorphosis and Reaver’s Glaive. Left-drag it out of combat to save its position for the current character.
 
-**Keep the folder name `MindBlastBox01`.** Do not put the outer `RyoGeese-Dash-main` folder into `AddOns`, and do not nest an extra `MindBlastBox01` folder inside it.
+**Shadow and Demonology** show cooldowns, target health, resources and auras. The timing area shows melee and spell haste, plus the remaining duration of Shadow Word: Madness or the remaining cooldown of Demonic Tyrant.
 
-This repository provides the addon source directly, without a separate addon installer. The desktop app must be [downloaded and installed separately](https://github.com/muttsf/RyoGeese/releases).
+- Use `/dashconfig` for position, scale and font settings, and `/dash` for status.
+- Use `/dashtemplate auto` to follow your specialization. Use `/dashtemplate shadow` or `/dashtemplate demonology` out of combat to apply a matching class template and reload the UI.
+- Use `/dashdemo setup` out of combat if Wild Imps needs binding. `/dashdemo reset` clears that binding only.
+- Use `/dashsources on` or `/dashsources off` out of combat to show or hide spell information rows. They return after a UI reload.
 
-### Panel settings
+`OK` means the ability’s own cooldown has ended. Resource and range requirements still apply. `NA` means unlearned, `RPL` indicates a replaced Grimoire ability, and `?` means the reading is unconfirmed.
 
-Enter these commands in the in-game chat:
-
-| Command | Purpose |
-| --- | --- |
-| `/dashconfig` | Open settings to adjust the panel position, size, and number font size. |
-| `/dash` | Show addon status for troubleshooting. |
-
-To move the panel, unlock it, drag its title, then lock it again. Keep the entire panel visible while using RyoGeese. After changing its position, size, or font size, **locate the panel again** in the desktop app.
-
-### What the panel shows
-
-| Area | Current Shadow Priest template |
-| --- | --- |
-| **Column A** | Ability cooldowns, charges, or current use counts. |
-| **Column B** | Shadow Word: Pain, Vampiric Touch, and Shadow Word: Madness on the target. |
-| **Column C** | Target health percentage and player Insanity. |
-| **Column D** | Player buffs, including Entropic Rift, Voidform, and Power Infusion. |
-
-Slots use a fixed grid to help with panel location and visual recognition. See [README.txt](README.txt) for the full slot descriptions in Chinese.
-
-### Frequently asked questions
-
-**Does the addon recommend abilities on its own?**<br>
-No. The addon displays game information. Ability recommendations require the [RyoGeese desktop app](https://github.com/muttsf/RyoGeese) to be running as well.
-
-**Why is the addon missing from the addon list?**<br>
-Check that you used the `AddOns` directory for your current Retail installation. Make sure `MindBlastBox01.toc` is directly inside `AddOns/MindBlastBox01/`, then restart the game.
-
-**Are panel settings saved?**<br>
-The game saves the position, size, and font size separately for each character. Uninstalling the desktop app does not remove these settings.
-
-**How do I update the addon?**<br>
-Exit the game, download the new version, replace the existing `MindBlastBox01` folder with the new one, then launch the game again. If the update changes the panel, locate it again in the desktop app.
-
-**How do I report a problem?**<br>
-Open an [issue](https://github.com/muttsf/RyoGeese-Dash/issues) describing the problem. Include your game version, addon version, and `/dash` status or a screenshot of the panel. For desktop installation, recognition, or recommendation issues, use the [desktop app repository](https://github.com/muttsf/RyoGeese/issues).
-
-### Development and license
-
-The desktop app and addon are maintained and updated separately. The current interface version is `120105`, and the layout version is `L16`. Future specialization templates will retain the basic fixed row-and-column structure.
-
-In-game icons reference game textures. This repository does not include extracted game images.
-
-Project-owned source code is licensed under **GPL-3.0-only**; see [LICENSE](LICENSE). Contributions through issues and pull requests are welcome.
+By 手电加鞭. Source code is licensed under [GPL-3.0-only](LICENSE). The addon uses in-game textures for icons.
