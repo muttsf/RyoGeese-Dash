@@ -11,8 +11,11 @@
 --       禁忌值三侧防护（第四次踩坑沉淀，勿删）：求值侧 pcall(方法,实参)、消费侧 type()/判密
 --       先行于比较、传递侧原样整体喂引擎——任一侧裸比较/裸消费都会炸（v0.8/v0.95/v0.99c 三案）
 --       引擎候选表必须 map 形式 {[id]=true}（EUI 全库 6/6 消费点 + 自带代码级断言）
--- 仅牧师启用（老板实测其他职业也显示；类别门在 tryInit 首行）
-local DASH_VER = "1.45-S1"
+-- 同一外壳可手动选择暗牧/恶魔术显示模板；只有自动模式跟随专精。
+local DASH_VER = "1.46-HAVOC-dev.22"
+local _, addon = ...
+local Templates = addon.Templates
+local activeTemplate, demoView
 local SPELL_A = 8092            -- A1 心灵震爆
 local SPELL_B = 589             -- B1 暗言术：痛
 local FILTER_B = "HARMFUL|PLAYER"
@@ -111,7 +114,7 @@ local state = {
     btnCaptured = false,
     fmtGrade = "none",
     clsBlocked = false,
-    layoutVersion = "L16",
+    layoutVersion = "SHADOW-L17-BUFFS",
     c2Format = "CURRENT_AND_MAX_SEPARATE",
     c2Profile = "UNKNOWN",
     c3Configured = false,
@@ -490,6 +493,7 @@ end
 
 -- ---------- A1：技能CD（01B 管线搬移，全局名换 Dash01*） ----------
 local function applyInfoA()
+    if activeTemplate ~= "shadow" then return end
     if not aIcon then return end
     state.aInfo = "UNKNOWN"
     local ok = pcall(function()
@@ -555,6 +559,7 @@ end
 
 local aAcc = 0
 local function feedA(el)
+    if activeTemplate ~= "shadow" then return end
     aAcc = aAcc + el
     if aAcc < 0.2 then return end
     aAcc = 0
@@ -571,10 +576,12 @@ local function feedA(el)
         end
         local d = C_Spell.GetSpellCooldownDuration(SPELL_A, true)
         if type(d) == "nil" then
-            -- 已有本技能有效且 enabled 的信息，成功查询却无计时对象：
-            -- 按老板本轮明确的“没有自身倒计时就 OK”候选规则显示。
-            -- info 缺失、禁用、方法抛错均不会走到这里。
-            mode, reason = "READY", "NO_SPELL_DURATION"
+            -- 缺计时对象时只接受独立公开的零冷却；保密/缺失不能冒充就绪。
+            if Templates.PublicZeroCooldown(info) then
+                mode, reason = "READY", "PUBLIC_ZERO_COOLDOWN"
+            else
+                mode, reason = "UNKNOWN", "NO_DURATION_UNCONFIRMED"
+            end
             return
         end
         aMuteDone = true
@@ -690,6 +697,7 @@ local function confirmA2Identity()
 end
 
 local function updateA2()
+    if activeTemplate ~= "shadow" then return end
     if not state.a2LayoutReady then return end
     if (state.a2EventFailed or 0) > 0 then clearA2("EVENT_REG_FAILED"); return end
     if not a2Source then
@@ -764,6 +772,7 @@ end
 
 
 local function refreshA2Profile()
+    if activeTemplate ~= "shadow" then return end
     a2Source = nil
     state.a2Profile = "UNKNOWN"
     clearA2("PROFILE_REFRESH")
@@ -1048,6 +1057,7 @@ local function paintACDNative(slot)
 end
 
 local function updateACDSlot(slot)
+    if activeTemplate ~= "shadow" then return end
     if not slot.status.layoutReady then return end
     if state.acdEventFailed ~= 0 then clearACDSlot(slot, "?", "UNKNOWN", "EVENT_REG_FAILED"); return end
     if slot.status.profile == "NOT_CONFIGURED" then return end
@@ -1072,8 +1082,11 @@ local function updateACDSlot(slot)
         reason = "DURATION_QUERY_ERROR"
         local duration = C_Spell.GetSpellCooldownDuration(spellID, true)
         if type(duration) == "nil" then
-            -- 与A1口径一致：已确认技能/enabled，成功查询却没有自身duration时显示OK。
-            clearACDSlot(slot, "OK", "READY", "NO_SPELL_DURATION")
+            if Templates.PublicZeroCooldown(info) then
+                clearACDSlot(slot, "OK", "READY", "PUBLIC_ZERO_COOLDOWN")
+            else
+                clearACDSlot(slot, "?", "UNKNOWN", "NO_DURATION_UNCONFIRMED")
+            end
             return
         end
         if type(duration) ~= "table" and type(duration) ~= "userdata" then error("duration type unsupported") end
@@ -1096,6 +1109,7 @@ local function updateACDSlot(slot)
 end
 
 local function refreshACDProfiles()
+    if activeTemplate ~= "shadow" then return end
     if not win or not state.shell then return end
     local spec
     local ok = pcall(function()
@@ -1549,6 +1563,7 @@ local function repoolD(enabled)
 end
 
 local function refreshDProfile()
+    if activeTemplate ~= "shadow" then return end
     if not win or not state.shell then return end
     -- profile只按公开暗影专精配置；不以IsSpellKnown(BUFF_ID)判不存在。
     -- 暗影其他英雄天赋仍保留D1空槽；未来天赋精确开关另批核实。
@@ -1627,6 +1642,10 @@ local COMBAT_RESOURCE_PROFILES = {
             label = "INS" },
         C3 = false,
     },
+    [266] = {
+        C2 = {unit="player", powerType=7, powerToken="SOUL_SHARDS", label="SHD"},
+        C3 = false,
+    },
 }
 
 local function clearCombatResource()
@@ -1684,6 +1703,13 @@ local function refreshCombatResourceProfile()
         return
     end
     state.c2ProfilePending = false
+    if activeTemplate == "demonology" then
+        activeCombatResource = COMBAT_RESOURCE_PROFILES[266].C2
+        c2LabelFS:SetText(activeCombatResource.label); c2Row:Show()
+        win:SetHeight(Templates.profiles.demonology.height)
+        state.c2Profile, state.c2ProfileReason = "DEMONOLOGY_SOUL_SHARDS", "SELECTED_LAYOUT"
+        updateCombatResource(); return
+    end
     local specID
     local okSpec = pcall(function()
         if type(C_SpecializationInfo) ~= "table" then return end
@@ -1711,19 +1737,26 @@ local function refreshCombatResourceProfile()
     c2LabelFS:SetText(activeCombatResource.label)
     c2Row:Show()
     win:SetHeight(DASH_HEIGHT)
-    state.c2Profile, state.c2ProfileReason = "SHADOW_INSANITY", "SPEC_CONFIRMED"
+    state.c2Profile, state.c2ProfileReason = specID == 266 and "DEMONOLOGY_SOUL_SHARDS" or "SHADOW_INSANITY", "SPEC_CONFIRMED"
     updateCombatResource()
 end
 
 -- v1.14 批1：只给自有外壳增加锁定，不读写引擎 aura 按钮。
 -- 每次加载默认锁定；解锁仅用于当前调整，拖完自动锁定。
 local lockMenu, windowTag
+local sourceLayoutId
 local windowDragging, windowPositionPending = false, false
 state.windowLocked = true
 
 local function paintWindowLock(locked)
     state.windowLocked = locked
-    if windowTag then windowTag:SetText(locked and "Dash01 L16 [锁定]" or "Dash01 L16 [解锁]") end
+    if windowTag then
+        if sourceLayoutId then
+            windowTag:SetText("Dash01 " .. sourceLayoutId .. (locked and " [锁定]" or " [解锁]"))
+        elseif activeTemplate == "demonology" then
+            windowTag:SetText(locked and "Dash01 恶魔术 [锁定]" or "Dash01 恶魔术 [解锁]")
+        else windowTag:SetText(locked and "Dash01 SHADOW-L17-BUFFS [锁定]" or "Dash01 SHADOW-L17-BUFFS [解锁]") end
+    end
 end
 
 local function stopWindowDrag()
@@ -1966,6 +1999,7 @@ setupDashSettings = function()
         footer:SetPoint("TOPRIGHT", -20, -436)
         footer:SetJustifyH("LEFT")
         footer:SetText("右键仪表盘解锁，拖动标题后自动锁定并保存。数字字号只改变文字；恢复默认大小和位置不会改数字字号。")
+        Templates.AddSettings(settingsPanel)
         settingsPanel:SetScript("OnShow", function() refreshDashSettings() end)
         settingsPanel:SetScript("OnHide", function()
             for _, edit in ipairs(settingsEdits) do edit:ClearFocus() end
@@ -2020,6 +2054,8 @@ local function createDashLocator(parent, name, pattern)
 end
 
 -- ---------- 外壳（常亮，可拖动带战斗门，位置 SV 持久化） ----------
+addon.CreateDashLocator = createDashLocator
+
 local function buildDashShell()
     prepareDashNumberFont()
     win = CreateFrame("Frame", "Dash01Window", UIParent, "BackdropTemplate")
@@ -2136,6 +2172,9 @@ local function buildDashShell()
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     }
 
+    if activeTemplate == "demonology" then
+        demoView, aRow, bRow = addon.Demonology.Build(win, bd, dashNumberTemplate, dashRowTop)
+    else
     -- A1 行（01B 搬移：图标/名称/正方形数字格+引擎自绘/OK）
     aRow = CreateFrame("Frame", "Dash01RowA", win, "BackdropTemplate")
     aRow:SetSize(134, 40)
@@ -2243,6 +2282,7 @@ local function buildDashShell()
         slot.healthFS:SetTextColor(1, 0.3, 0.3)
     end
 
+    end -- 暗牧A/B原布局；恶魔术在同一win内按公开模板构建A/B/D。
     -- C1 三格：名称/整数百分比/定位；单位只在名称格，不把 % 混进数字格。
     cRow = CreateFrame("Frame", "Dash01RowC", win)
     cRow:SetSize(136, 40)
@@ -2310,6 +2350,7 @@ local function buildDashShell()
     c2MaxFS:SetAllPoints(c2MaxCell)
     c2MaxFS:SetText("?")
     c2Row:Hide()
+    if demoView then demoView:BuildResources() end
 
     local locatorC1 = createDashLocator(cLocatorCell, "Dash01LocatorC1", "L")
     locatorC1:SetPoint("CENTER")
@@ -2329,14 +2370,37 @@ local function buildDashShell()
 
     state.shell = true
     pcall(refreshACDProfiles)
-    local okD, errD = pcall(createDLayout, bd)
+    local okD, errD = true, nil
+    if not demoView then okD, errD = pcall(createDLayout, bd) end
     if not okD then
         state.dLayoutReady, state.dEngine = false, "LAYOUT_ERROR_RELOAD_REQUIRED"
         note("D布局失败：" .. tostring(errD))
         print("|cffff6666[Dash01]|r D布局未构建，reload后重试；ABC保持")
     end
+    if not demoView then
+        assert(addon.ShadowSupplyRows,"SHADOW_SUPPLY_MODULE_REQUIRED")
+        local okSupply,builtSupply=pcall(addon.ShadowSupplyRows.Build,addon.ShadowSupplyRows,win,dashNumberTemplate)
+        state.shadowSupplyRows=okSupply and builtSupply==true and "BUILT_NOT_PRESENCE" or "LAYOUT_ERROR_RELOAD_REQUIRED"
+        -- A missing/partly constructed row cannot masquerade as a healthy
+        -- empty buff slot. Reuse the shell's existing hidden/reload failure.
+        assert(okSupply and builtSupply==true,"SHADOW_SUPPLY_LAYOUT_ERROR_RELOAD_REQUIRED")
+    end
     refreshCombatResourceProfile()
     refreshA2Profile()
+    -- 自有遮挡层防止切专精后旧模板数字继续冒充当前角色；不触碰原生按钮。
+    local cover = CreateFrame("Frame", nil, win, "BackdropTemplate")
+    cover:SetPoint("TOPLEFT", 0, -16); cover:SetPoint("BOTTOMRIGHT")
+    cover:SetFrameLevel(win:GetFrameLevel()+100)
+    cover:SetBackdrop(bd); cover:SetBackdropColor(0.02,0.02,0.02,1)
+    local warning=cover:CreateFontString(nil,"OVERLAY","GameFontNormal")
+    warning:SetPoint("CENTER"); warning:SetText("模板需要重新应用\n脱战 /dashconfig 选择模板并重载")
+    cover:SetAlpha(0); win.templateCover=cover
+    assert(addon.SourceRows,"SOURCE_ROWS_MODULE_REQUIRED")
+    assert(addon.SourceRows:Attach(win,activeTemplate,function(layout)
+        sourceLayoutId=layout
+        state.layoutVersion=layout or Templates.profiles[activeTemplate].layout
+        paintWindowLock(state.windowLocked)
+    end),"SOURCE_ROWS_ATTACH_ERROR_RELOAD_REQUIRED")
     if refreshDashSettings then refreshDashSettings() end
     return true
 end
@@ -2367,21 +2431,34 @@ local function ensureShell()
 end
 
 -- ---------- B 容器（脱战基线；换目标 repool 双杠杆） ----------
-local function tryInit()
+local function initShellAndSlots()
+    local selected, reason = Templates.Resolve()
+    if not selected then
+        state.templateReason = reason
+        if win and win.templateCover then win.templateCover:SetAlpha(1) end
+        if demoView then demoView.contextValid=false; demoView:Refresh() end
+        return false
+    end
+    if activeTemplate and activeTemplate ~= selected then
+        state.templateReason = "RELOAD_REQUIRED"
+        if win and win.templateCover then win.templateCover:SetAlpha(1) end
+        if demoView then demoView.contextValid=false; demoView:Refresh() end
+        return false
+    end
+    activeTemplate = selected
+    state.template, state.templateReason = selected, reason or "SELECTED_LAYOUT"
+    state.layoutVersion = sourceLayoutId or Templates.profiles[selected].layout
+    if win and win.templateCover then win.templateCover:SetAlpha(0) end
+    if demoView then demoView.contextValid=true end
+    if selected == "demonology" then
+        if InCombatLockdown() or not ensureShell() then return false end
+        demoView:Start(); updateHP(); saveDashState()
+        return true
+    end
     if state.shell and state.shellStatus == "READY" and state.unitOk and allBSlotsRegistered() then
         updateHP()
         applyInfoA()
         return true
-    end
-    -- 老板实测 BUG：其他职业也显示（还显示 OK/空）——三列只对牧师有意义，类别门在此
-    local okCls, cls = pcall(function() return select(2, UnitClass("player")) end)
-    if not (okCls and cls == "PRIEST") then
-        if not state.clsBlocked then
-            state.clsBlocked = true
-            saveDashState()
-            print("|cff66ccff[Dash01]|r 非牧师角色，不启用（心灵震爆/痛/血量三列仅牧师有意义）")
-        end
-        return false
     end
     if InCombatLockdown() then return false end
     if not ensureShell() then return false end
@@ -2488,7 +2565,18 @@ local function tryInit()
     return true
 end
 
+local function tryInit()
+    local result = initShellAndSlots()
+    local sources = addon.SourceRows
+    if state.shellStatus == "READY" and sources and sources.autoPending then
+        local ok, err = pcall(sources.TryDefault, sources)
+        if not ok then note("来源区初始化失败：" .. tostring(err)) end
+    end
+    return result
+end
+
 local function repoolB(why)
+    if activeTemplate ~= "shadow" then return end
     if not (state.unitOk and bContainer) then return end
     -- v0.99b：map 形式（[id]=true）——与 AddAuraSlot/EUI 生产一致，list 形式疑似重设被拒
     -- P1-5（外审）收口：战斗中保留不做门——EUI unitWatcher 的 RefreshUnit 同样无战斗门
@@ -2524,8 +2612,15 @@ ev:RegisterUnitEvent("UNIT_HEALTH", "target")
 ev:RegisterUnitEvent("UNIT_MAXHEALTH", "target")
 ev:RegisterUnitEvent("UNIT_HEAL_PREDICTION", "target")
 ev:RegisterEvent("SPELLS_CHANGED")
+ev:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
 ev:RegisterEvent("PLAYER_LOGOUT")
 ev:SetScript("OnEvent", function(_, e, arg1)
+    if e == "PLAYER_SPECIALIZATION_CHANGED" then
+        local unit = publicA(arg1,"string")
+        if unit ~= nil and unit ~= "player" then return end
+        tryInit()
+        return
+    end
     if e == "PLAYER_REGEN_DISABLED" then
         -- 新事件只处理自有拖动层；不检查引擎按钮，不触碰 A/B/C provider。
         if windowDragging then stopWindowDrag() end
@@ -2640,6 +2735,8 @@ for _, eventName in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
     end
 end
 resourceWatch:SetScript("OnEvent", function(_, eventName, arg1)
+    -- Coalesce source queries with C2 changes. Never infer usability from power.
+    if addon.SourceRows and addon.SourceRows.enabled then addon.SourceRows.refreshPending = true end
     if eventName == "UNIT_POWER_FREQUENT" or eventName == "UNIT_MAXPOWER" or eventName == "UNIT_DISPLAYPOWER" then
         if publicA(arg1, "string") == "player" then updateCombatResource() end
         return
@@ -2833,6 +2930,7 @@ end
 
 SLASH_DASH1 = "/dash"
 SlashCmdList["DASH"] = function()
+    if activeTemplate == "demonology" and demoView then demoView:Status(); return end
     for _, slot in ipairs(A_CD_SLOTS) do
         local st = slot.status
         print("[Dash01 A3] " .. slot.slotKey .. " profile=" .. tostring(st.profile) ..
@@ -2850,6 +2948,7 @@ SlashCmdList["DASH"] = function()
             " candidate=" .. tostring(st.candidateReset) .. " rescan=" .. tostring(st.rescan) ..
             " enabled=" .. tostring(state.dEnabled) .. " engine=" .. tostring(state.dEngine))
     end
+    if addon.ShadowSupplyRows then addon.ShadowSupplyRows:Report() end
     -- 判密分类器：SECRET/明文/nil 三态，打印永不抛错
     local function classify(v)
         if type(v) == "nil" then return "nil" end

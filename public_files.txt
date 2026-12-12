@@ -2,8 +2,14 @@
 .gitignore
 LICENSE
 MindBlastBox01/LICENSE
+MindBlastBox01/DashTemplates.lua
+MindBlastBox01/Demonology.lua
+MindBlastBox01/ShadowSupplyRows.lua
+MindBlastBox01/SourceRows.lua
 MindBlastBox01/MindBlastBox01.toc
 MindBlastBox01/MindBlastBox01_Dash.lua
+MindBlastBox01/HavocLayout.lua
+MindBlastBox01/Havoc.lua
 README.md
 README.txt
 public_files.txt
