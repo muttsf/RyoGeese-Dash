@@ -2,8 +2,8 @@
 ## X-License: GPL-3.0-only
 ## Interface: 120105, 120107
 ## Title: MindBlastBox01
-## Notes: RyoGeese visual information dashboard with Shadow Priest, Demonology, and Havoc single-target panels.
-## Version: 1.46-HAVOC-dev.22
+## Notes: RyoGeese visual information dashboard with Shadow Priest, Demonology, Havoc, Augmentation, and Devastation single-target panels.
+## Version: 1.48-AUG-dev.24
 ## SavedVariablesPerCharacter: MindBlastBox01DB
 DashTemplates.lua
 Demonology.lua
@@ -12,3 +12,6 @@ SourceRows.lua
 MindBlastBox01_Dash.lua
 HavocLayout.lua
 Havoc.lua
+AugmentationLayout.lua
+FlameshaperLayout.lua
+Evoker.lua

@@ -6,15 +6,29 @@
 
 ## 当前版本
 
-**1.46-HAVOC-dev.22 公开测试版**，配套 **RyoGeese 0.1.0-beta.6**。支持接口 `120105`、`120107`。暗牧、恶魔术和浩劫共用一个插件，装一份就够了。
+**1.48-AUG-dev.24 公开测试版**，配套 **RyoGeese 0.1.0-beta.7**。支持接口 `120105`、`120107`。暗牧、恶魔术、浩劫、增辉和湮灭共用一个插件，装一份就够了。唤魔师桌面端导入适配正式服 **12.1.7**。
 
-[下载 RyoGeese-Dash-dev22.zip](https://github.com/muttsf/RyoGeese/releases/download/v0.1.0-beta.6/RyoGeese-Dash-dev22.zip)
+[下载 RyoGeese-Dash-dev24.zip](https://github.com/muttsf/RyoGeese/releases/download/v0.1.0-beta.7/RyoGeese-Dash-dev24.zip)
 
 ## 安装与使用
 
 1. 退出游戏，把压缩包里的 **MindBlastBox01** 文件夹完整解压到正式服的 `_retail_/Interface/AddOns/`。更新时请一起替换同一版本的全部文件。
 2. 确认路径是 `_retail_/Interface/AddOns/MindBlastBox01/MindBlastBox01.toc`。如果多套了一层文件夹，游戏可能找不到插件。
 3. 在角色选择界面的插件列表里启用 **MindBlastBox01**。进入游戏后，把面板放在画面内，避开动作条、提示框和其他插件窗口。
+
+## 唤魔师
+
+脱战后切换增辉或湮灭，Dash 会自动显示对应面板。用鼠标左键拖动，位置按角色和专精分别保存。移动后请在桌面端重新定位。
+
+- **增辉**面板显示自身黑檀之力、先知先觉充能和剩余时间、精华、精华迸发以及蓄力技能冷却。
+- **湮灭**面板显示狂龙之怒、扭转天平、火焰吐息充能、掠空扫射、裂解引导等状态。问号表示当前读数无法确认。
+
+在游戏中用 [SimulationCraft 插件](https://github.com/simulationcraft/simc-addon) 输入 `/simc`，复制一名 90 级角色的完整导出。切到 RyoGeese 桌面软件，选对应专精，点击“导入 SIMC”并粘贴确认。桌面端会识别英雄天赋。更换天赋或装备后请重新导入。
+
+- 增辉点“开始提醒”，观察黑檀、火焰吐息和地壳激变三个格子。紫字预告时继续施法，亮框后读完手里这招再接。用“木桩”查看自己的先知先觉时间。
+- 湮灭点“定位并开始推荐”。“下一招”是预告，当前裂解读完再接。鳞长的“回飞”亮起后，下一招用深呼吸，**不要再起一发裂解**。
+
+首次使用建议先打单人木桩，确认专精、计时和提示能跟着画面变化。Dash 只提供画面信息。短测无法确认按键、命中或团队增益覆盖，队友选择和团本分工由玩家决定。
 
 ## 面板内容
 
@@ -52,15 +66,29 @@
 
 RyoGeese-Dash is an in-game information panel for World of Warcraft Retail. It displays spells, resources and auras. The separate RyoGeese desktop app provides ability recommendations.
 
-**Public beta 1.46-HAVOC-dev.22** pairs with **RyoGeese 0.1.0-beta.6** and supports interface versions `120105` and `120107`. One installation covers Shadow Priest, Demonology Warlock and Havoc Demon Hunter.
+**Public beta 1.48-AUG-dev.24** pairs with **RyoGeese 0.1.0-beta.7** and supports interface versions `120105` and `120107`. One installation covers Shadow Priest, Demonology Warlock, Havoc Demon Hunter, Augmentation Evoker and Devastation Evoker. The desktop app accepts Evoker exports from retail **12.1.7**.
 
-[Download RyoGeese-Dash-dev22.zip](https://github.com/muttsf/RyoGeese/releases/download/v0.1.0-beta.6/RyoGeese-Dash-dev22.zip)
+[Download RyoGeese-Dash-dev24.zip](https://github.com/muttsf/RyoGeese/releases/download/v0.1.0-beta.7/RyoGeese-Dash-dev24.zip)
 
 ### Installation
 
 1. Exit the game and extract the complete **MindBlastBox01** folder into `_retail_/Interface/AddOns/`. Keep all files from the same version together.
 2. Check that the file is at `_retail_/Interface/AddOns/MindBlastBox01/MindBlastBox01.toc`.
 3. Enable **MindBlastBox01** on the character selection screen. Keep the panel fully visible and clear of action bars, tooltips and other windows.
+
+### Evoker
+
+Switch to Augmentation or Devastation out of combat. Dash shows the matching panel automatically. Left-drag it out of combat to save the position for that character and specialization, then locate it again in the desktop app.
+
+- **Augmentation** shows your Ebon Might duration, Prescience charges and duration, Essence, Essence Burst, and empower cooldowns.
+- **Devastation** shows Dragonrage, Tip the Scales, Fire Breath charges, Strafing Run and Disintegrate channel information. A question mark means the reading is unconfirmed.
+
+Use the [SimulationCraft addon](https://github.com/simulationcraft/simc-addon) to copy one level 90 character's full `/simc` export. In RyoGeese, select your specialization, click “导入 SIMC”, paste the export and confirm. The desktop app detects hero talents. Import a new export after changing talents or gear.
+
+- For Augmentation, click “开始提醒”. Watch Ebon Might, Fire Breath and Upheaval. Keep casting during a purple preview. Finish your cast and use the highlighted ability next. Select “木桩” for your own Prescience timer.
+- For Devastation, click “定位并开始推荐”. “下一招” is a preview. Finish Disintegrate before switching spells. When Scalecommander's “回飞” lights up, use Deep Breath next. **Do not start another Disintegrate.**
+
+Start with a short solo dummy test to check the panel, timers and reminders. Dash supplies on-screen information only. The test cannot confirm keypresses, hits or group buff coverage. Choose your own allies and follow your raid assignments.
 
 ### Panels and commands
 
