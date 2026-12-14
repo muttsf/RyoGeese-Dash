@@ -10,6 +10,9 @@ MindBlastBox01/MindBlastBox01.toc
 MindBlastBox01/MindBlastBox01_Dash.lua
 MindBlastBox01/HavocLayout.lua
 MindBlastBox01/Havoc.lua
+MindBlastBox01/AugmentationLayout.lua
+MindBlastBox01/FlameshaperLayout.lua
+MindBlastBox01/Evoker.lua
 README.md
 README.txt
 public_files.txt

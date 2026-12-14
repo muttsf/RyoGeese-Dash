@@ -12,7 +12,7 @@
 --       先行于比较、传递侧原样整体喂引擎——任一侧裸比较/裸消费都会炸（v0.8/v0.95/v0.99c 三案）
 --       引擎候选表必须 map 形式 {[id]=true}（EUI 全库 6/6 消费点 + 自带代码级断言）
 -- 同一外壳可手动选择暗牧/恶魔术显示模板；只有自动模式跟随专精。
-local DASH_VER = "1.46-HAVOC-dev.22"
+local DASH_VER = "1.48-AUG-dev.24"
 local _, addon = ...
 local Templates = addon.Templates
 local activeTemplate, demoView
