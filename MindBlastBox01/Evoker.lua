@@ -336,6 +336,7 @@ local function register(layout)
         addon.CreateDashLocator(panel,nil,"SQUARE"):SetPoint("TOPLEFT",4,-2)
         addon.CreateDashLocator(panel,nil,"L"):SetPoint("CENTER",panel,"TOPLEFT",408,-40)
         addon.CreateDashLocator(panel,nil,"BARS"):SetPoint("BOTTOMRIGHT",-4,2)
+        if addon.Trinket then addon.Trinket.Attach(panel) end
         label(panel,"Dash01  "..layout.label.." · 单体",23,0,140)
         label(panel,"可用 / 冷却",48,29,96);label(panel,"可用 / 冷却",202,29,96)
         label(panel,"资源 / 状态",318,29,80);label(panel,"增益 / 施法",449,29,94)

@@ -3,6 +3,7 @@
 LICENSE
 MindBlastBox01/LICENSE
 MindBlastBox01/DashTemplates.lua
+MindBlastBox01/Trinket.lua
 MindBlastBox01/Demonology.lua
 MindBlastBox01/ShadowSupplyRows.lua
 MindBlastBox01/SourceRows.lua
@@ -10,9 +11,14 @@ MindBlastBox01/MindBlastBox01.toc
 MindBlastBox01/MindBlastBox01_Dash.lua
 MindBlastBox01/HavocLayout.lua
 MindBlastBox01/Havoc.lua
+MindBlastBox01/VengeanceLayout.lua
+MindBlastBox01/Vengeance.lua
 MindBlastBox01/AugmentationLayout.lua
 MindBlastBox01/FlameshaperLayout.lua
 MindBlastBox01/Evoker.lua
+MindBlastBox01/AfflictionLayout.lua
+MindBlastBox01/DestructionLayout.lua
+MindBlastBox01/WarlockST.lua
 README.md
 README.txt
 public_files.txt
