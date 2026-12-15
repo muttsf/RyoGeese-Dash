@@ -39,6 +39,12 @@ function Templates.CurrentSpec()
 end
 
 function Templates.Resolve()
+    -- Dedicated reader panels take precedence over any saved legacy layout.
+    -- Keep the original selection intact when the player returns to Demonology.
+    local specID, className = Templates.CurrentSpec()
+    if className=="WARLOCK" and (specID==265 or specID==267) then
+        return nil,"WARLOCK_ST_PANEL"
+    end
     local db = type(MindBlastBox01DB) == "table" and MindBlastBox01DB.dash
     local selected = type(db) == "table" and db.template or nil
     -- An explicit choice is a display layout, independent of the current spec.

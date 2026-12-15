@@ -12,7 +12,7 @@
 --       先行于比较、传递侧原样整体喂引擎——任一侧裸比较/裸消费都会炸（v0.8/v0.95/v0.99c 三案）
 --       引擎候选表必须 map 形式 {[id]=true}（EUI 全库 6/6 消费点 + 自带代码级断言）
 -- 同一外壳可手动选择暗牧/恶魔术显示模板；只有自动模式跟随专精。
-local DASH_VER = "1.48-AUG-dev.24"
+local DASH_VER = "1.52-DHT-dev.28"
 local _, addon = ...
 local Templates = addon.Templates
 local activeTemplate, demoView
@@ -2358,6 +2358,7 @@ local function buildDashShell()
     locatorTL:SetPoint("TOPLEFT", 4, -2)
     local locatorBR = createDashLocator(win, "Dash01LocatorBR", "BARS")
     locatorBR:SetPoint("BOTTOMRIGHT", -4, 2)
+    if addon.Trinket then addon.Trinket.Attach(win) end
 
     -- L5：两条自有列分隔线；高度随外壳锚点变化，不访问引擎按钮。
     for _, x in ipairs({145, 287}) do
@@ -2434,6 +2435,7 @@ end
 local function initShellAndSlots()
     local selected, reason = Templates.Resolve()
     if not selected then
+        if reason == "WARLOCK_ST_PANEL" and win then win:Hide() end
         state.templateReason = reason
         if win and win.templateCover then win.templateCover:SetAlpha(1) end
         if demoView then demoView.contextValid=false; demoView:Refresh() end
@@ -2452,6 +2454,7 @@ local function initShellAndSlots()
     if demoView then demoView.contextValid=true end
     if selected == "demonology" then
         if InCombatLockdown() or not ensureShell() then return false end
+        win:Show()
         demoView:Start(); updateHP(); saveDashState()
         return true
     end
